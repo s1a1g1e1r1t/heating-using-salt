@@ -1,0 +1,6 @@
+{
+  "name": "ТеплоСіль",
+  "description": "Калькулятор, формули та інструкція з безпечного використання глауберової солі для додаткового опалення в будинках з дров'яною піччю.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">ТеплоСіль</string>
+    <string name="nav_home">Огляд</string>
+    <string name="nav_calculator">Розрахунок</string>
+    <string name="nav_formulas">Формули</string>
+    <string name="nav_guide">Інструкція</string>
+    <string name="nav_safety">Безпека</string>
+    <string name="cd_hero_stove">Ілюстрація української сільської печі з теплоакумулятором із глауберової солі</string>
+    <string name="cd_stove_diagram">Схема безпечного розміщення контейнерів із сіллю біля дров\'яної печі</string>
+    <string name="cd_salt_crystals">Кристали глауберової солі поруч зі скляною колбою</string>
+    <string name="cd_toggle_theme">Перемкнути світлу або темну тему</string>
+    <string name="cd_save_preset">Зберегти розрахунок</string>
+    <string name="cd_delete_preset">Видалити збережений розрахунок</string>
+    <string name="cd_load_preset">Завантажити параметри розрахунку</string>
+    <string name="cd_reset_defaults">Скинути до типових значень</string>
+    <string name="cd_expand_section">Розгорнути або згорнути розділ</string>
+</resources>
