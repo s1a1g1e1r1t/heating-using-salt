@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.ThermalContent
 import com.example.data.ThermalRepository
 import com.example.domain.ThermalCalculator
+import com.example.localization.AppLanguage
+import com.example.localization.stringsFor
 import com.example.model.ContainerOption
 import com.example.model.HeatingInput
 import com.example.model.HeatingResult
@@ -29,6 +31,7 @@ data class ThermalUiState(
     val guideCheckedIds: Set<String> = emptySet(),
     val safetyCheckedIds: Set<String> = emptySet(),
     val darkModeOverride: Boolean? = null,
+    val appLanguage: AppLanguage = AppLanguage.UK,
     val formulaCursorTempC: Double = 32.4,
     val snackbarMessage: String? = null
 ) {
@@ -54,6 +57,13 @@ class ThermalViewModel(application: Application) : AndroidViewModel(application)
     private val _formulaCursorTemp = MutableStateFlow(32.4)
     private val _snackbar = MutableStateFlow<String?>(null)
 
+    private data class UiExtras(
+        val darkMode: Boolean?,
+        val language: AppLanguage,
+        val cursorTempC: Double,
+        val snackbar: String?
+    )
+
     val uiState: StateFlow<ThermalUiState> = combine(
         _input,
         repository.savedPresets,
@@ -61,9 +71,12 @@ class ThermalViewModel(application: Application) : AndroidViewModel(application)
         repository.safetyCheckedIds,
         combine(
             repository.darkModeOverride,
+            repository.appLanguageCode,
             _formulaCursorTemp,
             _snackbar
-        ) { dark, cursor, msg -> Triple(dark, cursor, msg) }
+        ) { dark, langCode, cursor, msg ->
+            UiExtras(dark, AppLanguage.fromCode(langCode), cursor, msg)
+        }
     ) { input, presets, guideChecked, safetyChecked, extras ->
         ThermalUiState(
             input = input,
@@ -71,9 +84,10 @@ class ThermalViewModel(application: Application) : AndroidViewModel(application)
             savedPresets = presets,
             guideCheckedIds = guideChecked,
             safetyCheckedIds = safetyChecked,
-            darkModeOverride = extras.first,
-            formulaCursorTempC = extras.second,
-            snackbarMessage = extras.third
+            darkModeOverride = extras.darkMode,
+            appLanguage = extras.language,
+            formulaCursorTempC = extras.cursorTempC,
+            snackbarMessage = extras.snackbar
         )
     }.stateIn(
         scope = viewModelScope,
@@ -146,8 +160,12 @@ class ThermalViewModel(application: Application) : AndroidViewModel(application)
     fun saveCurrentPreset(customName: String? = null) {
         val currentInput = _input.value
         val result = ThermalCalculator.calculate(currentInput)
-        val name = (customName ?: currentInput.presetName).trim().ifEmpty {
-            "Кімната ${currentInput.roomAreaM2.toInt()} м²"
+        val s = stringsFor(uiState.value.appLanguage)
+        val rawName = (customName ?: currentInput.presetName).trim()
+        val name = if (rawName.isEmpty()) {
+            "${s.defaultRoomNamePrefix} ${currentInput.roomAreaM2.toInt()} ${s.unitM2}"
+        } else {
+            rawName
         }
         val preset = SavedCalculation(
             id = UUID.randomUUID().toString(),
@@ -160,25 +178,28 @@ class ThermalViewModel(application: Application) : AndroidViewModel(application)
         )
         viewModelScope.launch {
             repository.savePreset(preset)
-            _snackbar.value = "Збережено: «$name»"
+            _snackbar.value = s.msgSavedPreset(name)
         }
     }
 
     fun loadPreset(preset: SavedCalculation) {
+        val s = stringsFor(uiState.value.appLanguage)
         _input.value = preset.input
-        _snackbar.value = "Завантажено «${preset.name}»"
+        _snackbar.value = s.msgLoadedPreset(preset.name)
     }
 
     fun deletePreset(id: String) {
+        val s = stringsFor(uiState.value.appLanguage)
         viewModelScope.launch {
             repository.deletePreset(id)
-            _snackbar.value = "Розрахунок видалено"
+            _snackbar.value = s.msgDeletedPreset
         }
     }
 
     fun resetDefaults() {
-        _input.value = HeatingInput()
-        _snackbar.value = "Параметри скинуто до типових"
+        val s = stringsFor(uiState.value.appLanguage)
+        _input.value = HeatingInput(presetName = s.defaultPresetName)
+        _snackbar.value = s.msgResetDefaults
     }
 
     fun toggleGuideCheck(itemId: String) {
@@ -202,6 +223,19 @@ class ThermalViewModel(application: Application) : AndroidViewModel(application)
     fun toggleDarkMode(currentlyDark: Boolean) {
         viewModelScope.launch {
             repository.setDarkMode(!currentlyDark)
+        }
+    }
+
+    fun toggleLanguage() {
+        val next = uiState.value.appLanguage.toggled()
+        viewModelScope.launch {
+            repository.setLanguageCode(next.code)
+        }
+    }
+
+    fun setLanguage(language: AppLanguage) {
+        viewModelScope.launch {
+            repository.setLanguageCode(language.code)
         }
     }
 

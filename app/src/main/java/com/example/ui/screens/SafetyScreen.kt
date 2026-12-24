@@ -40,13 +40,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.R
 import com.example.data.SafetySection
 import com.example.data.SafetySeverity
-import com.example.data.ThermalContent
+import com.example.localization.LocalAppStrings
+import com.example.localization.LocalizedContent
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusPill
 import com.example.ui.theme.LocalSemanticColors
@@ -59,7 +58,10 @@ fun SafetyScreen(
     viewModel: ThermalViewModel,
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     val semantic = LocalSemanticColors.current
+    val safetySections = LocalizedContent.safetySections(s.language)
+    val preLaunchChecks = LocalizedContent.preLaunchSafetyChecks(s.language)
 
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
@@ -72,12 +74,12 @@ fun SafetyScreen(
             item {
                 Column {
                     Text(
-                        text = "Інструкція з безпеки",
+                        text = s.safetyTitle,
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "Правила експлуатації глауберової солі біля дров'яної печі",
+                        text = s.safetySubtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -117,15 +119,12 @@ fun SafetyScreen(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (ready) "Критичні перевірки пройдено" else "Головне правило безпеки",
+                                text = if (ready) s.safetyReadyTitle else s.safetyHeroTitle,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = if (ready) semantic.safe else MaterialTheme.colorScheme.error
                             )
                             Text(
-                                text = if (ready)
-                                    "Усі 5 критичних пунктів підтверджено. Контролюйте температуру ≤ 55 °C під час топки!"
-                                else
-                                    "Не ставте каністри на гарячу піч! Робоча зона: 40–55 °C, зазор у тарі 15–20% та датчик чадного газу (CO).",
+                                text = if (ready) s.safetyReadyBody else s.safetyHeroBody,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (ready) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onErrorContainer
                             )
@@ -135,7 +134,7 @@ fun SafetyScreen(
             }
 
             // Categorized Safety Rules
-            items(ThermalContent.safetySections, key = { it.id }) { section ->
+            items(safetySections, key = { it.id }) { section ->
                 SafetyRuleCard(section = section)
             }
 
@@ -156,8 +155,8 @@ fun SafetyScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             SectionHeader(
-                                title = "Передпускова перевірка",
-                                subtitle = "Підтвердіть усі пункти перед першою топкою",
+                                title = s.preLaunchTitle,
+                                subtitle = s.preLaunchSubtitle,
                                 icon = Icons.Filled.Shield,
                                 modifier = Modifier.weight(1f)
                             )
@@ -167,7 +166,7 @@ fun SafetyScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Refresh,
-                                    contentDescription = stringResource(R.string.cd_reset_defaults),
+                                    contentDescription = s.cdResetDefaults,
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -188,13 +187,13 @@ fun SafetyScreen(
                                     .height(8.dp)
                             )
                             Text(
-                                text = "${uiState.safetyCheckedIds.size}/${ThermalContent.preLaunchSafetyChecks.size}",
+                                text = "${uiState.safetyCheckedIds.size}/${preLaunchChecks.size}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (uiState.isSafetyReady) semantic.safe else MaterialTheme.colorScheme.primary
                             )
                         }
 
-                        ThermalContent.preLaunchSafetyChecks.forEach { item ->
+                        preLaunchChecks.forEach { item ->
                             val checked = item.id in uiState.safetyCheckedIds
                             Row(
                                 modifier = Modifier
@@ -208,7 +207,7 @@ fun SafetyScreen(
                             ) {
                                 Icon(
                                     imageVector = if (checked) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
-                                    contentDescription = if (checked) "Підтверджено" else "Не підтверджено",
+                                    contentDescription = if (checked) s.confirmedLabel else s.unconfirmedLabel,
                                     tint = when {
                                         checked -> semantic.safe
                                         item.isCritical -> MaterialTheme.colorScheme.error
@@ -224,7 +223,7 @@ fun SafetyScreen(
                                     )
                                     if (item.isCritical && !checked) {
                                         Text(
-                                            text = "Критичний пункт безпеки",
+                                            text = s.criticalItemLabel,
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.error
                                         )

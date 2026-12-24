@@ -9,6 +9,7 @@
     <string name="cd_stove_diagram">Схема безпечного розміщення контейнерів із сіллю біля дров\'яної печі</string>
     <string name="cd_salt_crystals">Кристали глауберової солі поруч зі скляною колбою</string>
     <string name="cd_toggle_theme">Перемкнути світлу або темну тему</string>
+    <string name="cd_toggle_language">Перемкнути мову додатка між українською та англійською</string>
     <string name="cd_save_preset">Зберегти розрахунок</string>
     <string name="cd_delete_preset">Видалити збережений розрахунок</string>
     <string name="cd_load_preset">Завантажити параметри розрахунку</string>

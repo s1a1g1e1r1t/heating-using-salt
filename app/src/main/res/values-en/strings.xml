@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">TeploSil</string>
+    <string name="nav_home">Overview</string>
+    <string name="nav_calculator">Calculator</string>
+    <string name="nav_formulas">Formulas</string>
+    <string name="nav_guide">Guide</string>
+    <string name="nav_safety">Safety</string>
+    <string name="cd_hero_stove">Illustration of a traditional rural wood-burning stove with a Glauber\'s salt thermal battery</string>
+    <string name="cd_stove_diagram">Diagram of safe placement of salt canisters near a wood stove</string>
+    <string name="cd_salt_crystals">Glauber\'s salt crystals beside a glass laboratory flask</string>
+    <string name="cd_toggle_theme">Toggle light or dark theme</string>
+    <string name="cd_toggle_language">Switch app language between Ukrainian and English</string>
+    <string name="cd_save_preset">Save calculation</string>
+    <string name="cd_delete_preset">Delete saved calculation</string>
+    <string name="cd_load_preset">Load calculation parameters</string>
+    <string name="cd_reset_defaults">Reset to default values</string>
+    <string name="cd_expand_section">Expand or collapse section</string>
+</resources>

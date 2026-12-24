@@ -27,6 +27,11 @@ class ThermalRepository(private val context: Context) {
         val SAVED_PRESETS_JSON = stringPreferencesKey("saved_presets_json")
         val GUIDE_CHECKED = stringSetPreferencesKey("guide_checked_ids")
         val SAFETY_CHECKED = stringSetPreferencesKey("safety_checked_ids")
+        val APP_LANGUAGE = stringPreferencesKey("app_language")
+    }
+
+    val appLanguageCode: Flow<String?> = context.teploSilDataStore.data.map { prefs ->
+        prefs[Keys.APP_LANGUAGE]
     }
 
     val darkModeOverride: Flow<Boolean?> = context.teploSilDataStore.data.map { prefs ->
@@ -49,6 +54,12 @@ class ThermalRepository(private val context: Context) {
         context.teploSilDataStore.edit { prefs ->
             prefs[Keys.HAS_THEME_OVERRIDE] = true
             prefs[Keys.DARK_MODE] = isDark
+        }
+    }
+
+    suspend fun setLanguageCode(code: String) {
+        context.teploSilDataStore.edit { prefs ->
+            prefs[Keys.APP_LANGUAGE] = code
         }
     }
 

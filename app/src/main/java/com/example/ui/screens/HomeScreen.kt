@@ -51,10 +51,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.R
+import com.example.localization.LocalAppStrings
+import com.example.ui.components.LanguageToggleButton
 import com.example.ui.components.MetricStatTile
 import com.example.ui.components.OvernightTemperatureChart
 import com.example.ui.components.SectionHeader
@@ -69,12 +70,14 @@ fun HomeScreen(
     uiState: ThermalUiState,
     isDarkTheme: Boolean,
     onToggleTheme: () -> Unit,
+    onToggleLanguage: () -> Unit,
     onOpenCalculator: () -> Unit,
     onOpenFormulas: () -> Unit,
     onOpenGuide: () -> Unit,
     onOpenSafety: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     val semantic = LocalSemanticColors.current
     val result = uiState.result
     val input = uiState.input
@@ -94,27 +97,36 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.app_name),
+                            text = s.appName,
                             style = MaterialTheme.typography.headlineLarge,
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = "Теплоакумуляція для дров'яної печі",
+                            text = s.appTagline,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    IconButton(
-                        onClick = onToggleTheme,
-                        modifier = Modifier.testTag("theme_toggle_button")
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Icon(
-                            imageVector = if (isDarkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                            contentDescription = stringResource(R.string.cd_toggle_theme),
-                            tint = MaterialTheme.colorScheme.onSurface
+                        LanguageToggleButton(
+                            currentLanguage = uiState.appLanguage,
+                            onToggle = onToggleLanguage
                         )
+                        IconButton(
+                            onClick = onToggleTheme,
+                            modifier = Modifier.testTag("theme_toggle_button")
+                        ) {
+                            Icon(
+                                imageVector = if (isDarkTheme) Icons.Filled.LightMode else Icons.Filled.DarkMode,
+                                contentDescription = s.cdToggleTheme,
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                 }
             }
@@ -131,7 +143,7 @@ fun HomeScreen(
                     Box(modifier = Modifier.fillMaxSize()) {
                         Image(
                             painter = painterResource(id = R.drawable.img_hero_stove),
-                            contentDescription = stringResource(R.string.cd_hero_stove),
+                            contentDescription = s.cdHeroStove,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -158,19 +170,19 @@ fun HomeScreen(
                                 color = Color.White.copy(alpha = 0.2f)
                             ) {
                                 Text(
-                                    text = "Na₂SO₄·10H₂O  •  T плавлення 32.4 °C",
+                                    text = s.heroFormulaPill,
                                     style = FormulaTextStyle.copy(fontWeight = FontWeight.Bold),
                                     color = Color.White,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
                             }
                             Text(
-                                text = "Більше тепла в домі без зайвих дров уночі",
+                                text = s.heroTitle,
                                 style = MaterialTheme.typography.titleLarge,
                                 color = Color.White
                             )
                             Text(
-                                text = "Повні розрахунки, формули, рецепт суміші та правила безпеки для сільського будинку.",
+                                text = s.heroSubtitle,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = Color.White.copy(alpha = 0.88f)
                             )
@@ -198,18 +210,18 @@ fun HomeScreen(
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Активний розрахунок",
+                                    text = s.activeCalcTitle,
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f)
                                 )
                                 Text(
-                                    text = "${input.roomAreaM2.fmt(0)} м² • ${input.durationHours.fmt(0)} год підтримки",
+                                    text = "${input.roomAreaM2.fmt(0)} ${s.unitM2} • ${input.durationHours.fmt(0)} ${s.unitH} ${s.supportSuffix}",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
                             }
                             StatusPill(
-                                text = "${(input.saltShareFraction * 100).toInt()}% тепла",
+                                text = s.heatSharePill((input.saltShareFraction * 100).toInt()),
                                 containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary
                             )
@@ -220,20 +232,20 @@ fun HomeScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             SummaryMiniValue(
-                                label = "Маса солі",
-                                value = "${result.requiredSaltKg.fmt(0)} кг",
+                                label = s.saltMassLabel,
+                                value = "${result.requiredSaltKg.fmt(0)} ${s.unitKg}",
                                 icon = Icons.Filled.Science,
                                 modifier = Modifier.weight(1f)
                             )
                             SummaryMiniValue(
-                                label = "Каністр",
-                                value = "${result.containerCount} шт",
+                                label = s.canistersLabel,
+                                value = "${result.containerCount} ${s.unitPcs}",
                                 icon = Icons.Outlined.Inventory2,
                                 modifier = Modifier.weight(1f)
                             )
                             SummaryMiniValue(
-                                label = "Запас тепла",
-                                value = "${result.totalEnergyKWh.fmt(1)} кВт·г",
+                                label = s.heatReserveLabel,
+                                value = "${result.totalEnergyKWh.fmt(1)} ${s.unitKWhShort}",
                                 icon = Icons.Outlined.Bolt,
                                 modifier = Modifier.weight(1f)
                             )
@@ -253,7 +265,7 @@ fun HomeScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "Дров на заряд: ~${result.firewoodNeededKg.fmt(1)} кг",
+                                    text = s.firewoodEstimateLabel(result.firewoodNeededKg.fmt(1)),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
@@ -268,7 +280,7 @@ fun HomeScreen(
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                                 modifier = Modifier.testTag("home_open_calculator_button")
                             ) {
-                                Text("Змінити", style = MaterialTheme.typography.labelLarge)
+                                Text(s.editButton, style = MaterialTheme.typography.labelLarge)
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -285,8 +297,8 @@ fun HomeScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     SectionHeader(
-                        title = "Властивості глауберової солі",
-                        subtitle = "Чому фазовий перехід ефективніший за воду",
+                        title = s.saltPropertiesTitle,
+                        subtitle = s.saltPropertiesSubtitle,
                         icon = Icons.Filled.Thermostat
                     )
                     Row(
@@ -294,7 +306,7 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         MetricStatTile(
-                            label = "Плавлення",
+                            label = s.meltingLabel,
                             value = "32.4",
                             unit = "°C",
                             accentColor = MaterialTheme.colorScheme.primary,
@@ -303,9 +315,9 @@ fun HomeScreen(
                             modifier = Modifier.weight(1f)
                         )
                         MetricStatTile(
-                            label = "Теплота переходу",
+                            label = s.latentHeatLabel,
                             value = "251",
-                            unit = "кДж/кг",
+                            unit = s.unitKJPerKg,
                             accentColor = MaterialTheme.colorScheme.tertiary,
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                             icon = Icons.Outlined.Bolt,
@@ -317,18 +329,18 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         MetricStatTile(
-                            label = "Проти води",
+                            label = s.vsWaterLabel,
                             value = "×${result.waterVolumeRatio.fmt(1)}",
-                            unit = "компактн.",
+                            unit = s.compactUnit,
                             accentColor = MaterialTheme.colorScheme.secondary,
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                             icon = Icons.Outlined.WaterDrop,
                             modifier = Modifier.weight(1f)
                         )
                         MetricStatTile(
-                            label = "Зазор тари",
+                            label = s.tankGapLabel,
                             value = "+${(input.headspaceFraction * 100).toInt()}",
-                            unit = "% об'єму",
+                            unit = s.volumePercentUnit,
                             accentColor = semantic.safe,
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                             icon = Icons.Filled.Shield,
@@ -346,14 +358,14 @@ fun HomeScreen(
             // Quick Navigation Cards
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionHeader(title = "Розділи проєкту")
+                    SectionHeader(title = s.sectionsTitle)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         QuickNavCard(
-                            title = "Калькулятор",
-                            subtitle = "Маса, тара, рецепт",
+                            title = s.navCardCalcTitle,
+                            subtitle = s.navCardCalcSub,
                             icon = Icons.Filled.Calculate,
                             accent = MaterialTheme.colorScheme.primary,
                             onClick = onOpenCalculator,
@@ -362,8 +374,8 @@ fun HomeScreen(
                                 .testTag("home_nav_calculator")
                         )
                         QuickNavCard(
-                            title = "Формули",
-                            subtitle = "Жива підстановка",
+                            title = s.navCardFormulasTitle,
+                            subtitle = s.navCardFormulasSub,
                             icon = Icons.Filled.Functions,
                             accent = MaterialTheme.colorScheme.secondary,
                             onClick = onOpenFormulas,
@@ -377,8 +389,8 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         QuickNavCard(
-                            title = "Інструкція",
-                            subtitle = "${(uiState.guideProgress * 100).toInt()}% виконано",
+                            title = s.navCardGuideTitle,
+                            subtitle = s.navCardGuideSub((uiState.guideProgress * 100).toInt()),
                             icon = Icons.AutoMirrored.Outlined.MenuBook,
                             accent = MaterialTheme.colorScheme.tertiary,
                             onClick = onOpenGuide,
@@ -387,8 +399,8 @@ fun HomeScreen(
                                 .testTag("home_nav_guide")
                         )
                         QuickNavCard(
-                            title = "Безпека",
-                            subtitle = if (uiState.isSafetyReady) "Перевірено ✓" else "Обов'язково!",
+                            title = s.navCardSafetyTitle,
+                            subtitle = if (uiState.isSafetyReady) s.navCardSafetyVerified else s.navCardSafetyRequired,
                             icon = Icons.Filled.Shield,
                             accent = if (uiState.isSafetyReady) semantic.safe else MaterialTheme.colorScheme.error,
                             onClick = onOpenSafety,

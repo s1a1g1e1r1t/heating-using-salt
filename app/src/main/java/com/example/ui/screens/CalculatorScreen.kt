@@ -55,11 +55,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.R
-import com.example.domain.ThermalCalculator
+import com.example.localization.EnglishStrings
+import com.example.localization.LocalAppStrings
+import com.example.localization.UkrainianStrings
 import com.example.model.ContainerOption
 import com.example.model.InsulationLevel
 import com.example.model.RecipeSource
@@ -83,6 +83,7 @@ fun CalculatorScreen(
     viewModel: ThermalViewModel,
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     val input = uiState.input
     val result = uiState.result
     val semantic = LocalSemanticColors.current
@@ -94,13 +95,13 @@ fun CalculatorScreen(
     if (showSaveDialog) {
         AlertDialog(
             onDismissRequest = { showSaveDialog = false },
-            title = { Text("Зберегти розрахунок") },
+            title = { Text(s.saveDialogTitle) },
             text = {
                 OutlinedTextField(
                     value = presetNameDraft,
                     onValueChange = { presetNameDraft = it },
-                    label = { Text("Назва кімнати / об'єкта") },
-                    placeholder = { Text("Напр., Спальня, Літня кухня") },
+                    label = { Text(s.saveDialogLabel) },
+                    placeholder = { Text(s.saveDialogPlaceholder) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -116,12 +117,12 @@ fun CalculatorScreen(
                     },
                     modifier = Modifier.testTag("confirm_save_preset_button")
                 ) {
-                    Text("Зберегти")
+                    Text(s.saveButton)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showSaveDialog = false }) {
-                    Text("Скасувати")
+                    Text(s.cancelButton)
                 }
             }
         )
@@ -144,12 +145,12 @@ fun CalculatorScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Калькулятор солі",
+                            text = s.calcTitle,
                             style = MaterialTheme.typography.headlineLarge,
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = "Точний підбір маси, об'єму, тари та рецепту",
+                            text = s.calcSubtitle,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -160,7 +161,7 @@ fun CalculatorScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Refresh,
-                            contentDescription = stringResource(R.string.cd_reset_defaults),
+                            contentDescription = s.cdResetDefaults,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -185,12 +186,12 @@ fun CalculatorScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "НЕОБХІДНО ГЛАУБЕРОВОЇ СОЛІ",
+                                text = s.requiredSaltHeader,
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
                             )
                             StatusPill(
-                                text = "${result.totalEnergyKWh.fmt(1)} кВт·год (${result.totalEnergyMJ.fmt(1)} МДж)",
+                                text = "${result.totalEnergyKWh.fmt(1)} ${s.unitKWh} (${result.totalEnergyMJ.fmt(1)} ${s.unitMJ})",
                                 containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = MaterialTheme.colorScheme.onPrimary
                             )
@@ -204,7 +205,7 @@ fun CalculatorScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "кг суміші",
+                                text = s.kgMixtureUnit,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(bottom = 6.dp)
@@ -216,18 +217,18 @@ fun CalculatorScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             ResultMiniPill(
-                                title = "Тара (${input.containerOption.label})",
-                                value = "${result.containerCount} шт",
+                                title = s.tankPillTitle(s.containerLabel(input.containerOption)),
+                                value = "${result.containerCount} ${s.unitPcs}",
                                 modifier = Modifier.weight(1f)
                             )
                             ResultMiniPill(
-                                title = "Об'єм з зазором",
-                                value = "${result.recommendedContainerVolumeLiters.fmt(0)} л",
+                                title = s.volWithGapTitle,
+                                value = "${result.recommendedContainerVolumeLiters.fmt(0)} ${s.unitL}",
                                 modifier = Modifier.weight(1f)
                             )
                             ResultMiniPill(
-                                title = "Загальна вага",
-                                value = "${result.totalLoadedWeightKg.fmt(0)} кг",
+                                title = s.totalWeightTitle,
+                                value = "${result.totalLoadedWeightKg.fmt(0)} ${s.unitKg}",
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -238,12 +239,12 @@ fun CalculatorScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Заряд дровами (ККД ${(input.stoveEfficiency * 100).toInt()}%): ~${result.firewoodNeededKg.fmt(1)} кг",
+                                text = s.firewoodChargeLine((input.stoveEfficiency * 100).toInt(), result.firewoodNeededKg.fmt(1)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
                             Text(
-                                text = "P=${result.accumulatorPowerWatts.fmt(0)} Вт",
+                                text = "P=${result.accumulatorPowerWatts.fmt(0)} ${s.unitW}",
                                 style = FormulaTextStyle.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -253,19 +254,13 @@ fun CalculatorScreen(
                         if (result.isOverheatTempWarning || result.isHeavyLoadWarning || result.isNoPhaseChangeWarning) {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 if (result.isOverheatTempWarning) {
-                                    WarningStrip(
-                                        text = "Увага: T макс ≥ 60 °C прискорює розшарування солі і небезпечна для пластику! Тримайте 40–55 °C."
-                                    )
+                                    WarningStrip(text = s.warnOverheat)
                                 }
                                 if (result.isNoPhaseChangeWarning) {
-                                    WarningStrip(
-                                        text = "Робочий діапазон не перетинає точку плавлення 32.4 °C — фазовий перехід не задіяно!"
-                                    )
+                                    WarningStrip(text = s.warnNoPhaseChange)
                                 }
                                 if (result.isHeavyLoadWarning) {
-                                    WarningStrip(
-                                        text = "Велика вага (${result.totalLoadedWeightKg.fmt(0)} кг)! Перевірте міцність підлоги та балок перекриття."
-                                    )
+                                    WarningStrip(text = s.warnHeavyLoad(result.totalLoadedWeightKg.fmt(0)))
                                 }
                             }
                         }
@@ -276,7 +271,14 @@ fun CalculatorScreen(
                         ) {
                             Button(
                                 onClick = {
-                                    presetNameDraft = input.presetName
+                                    presetNameDraft = if (
+                                        input.presetName == UkrainianStrings.defaultPresetName ||
+                                        input.presetName == EnglishStrings.defaultPresetName
+                                    ) {
+                                        s.defaultPresetName
+                                    } else {
+                                        input.presetName
+                                    }
                                     showSaveDialog = true
                                 },
                                 modifier = Modifier
@@ -285,13 +287,13 @@ fun CalculatorScreen(
                             ) {
                                 Icon(Icons.Filled.BookmarkAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Зберегти")
+                                Text(s.saveButton)
                             }
                             OutlinedButton(
                                 onClick = { showFormulasExpanded = !showFormulasExpanded },
                                 modifier = Modifier.testTag("toggle_inline_formulas_button")
                             ) {
-                                Text(if (showFormulasExpanded) "Сховати" else "Формули")
+                                Text(if (showFormulasExpanded) s.hideButton else s.formulasButton)
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Icon(
                                     imageVector = if (showFormulasExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
@@ -309,26 +311,26 @@ fun CalculatorScreen(
                 AnimatedVisibility(visible = showFormulasExpanded) {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         FormulaBlockCard(
-                            title = "1. Тепловтрати та енергія",
-                            equation = "Q = S·(h/2.6)·q·ΔT·η·t·0.0036 [МДж]",
+                            title = s.inlineF1Title,
+                            equation = s.inlineF1Eq,
                             substitution = "Q = ${input.roomAreaM2.fmt(0)}·${result.heightFactor.fmt(2)}·${input.insulation.specificLossPerM2C}·${result.deltaRoomC.fmt(0)}·${input.saltShareFraction.fmt(2)}·${input.durationHours.fmt(0)}·0.0036",
-                            resultText = "${result.totalEnergyMJ.fmt(2)} МДж",
-                            explanation = "Енергія для підтримки кімнати після згасання печі"
+                            resultText = "${result.totalEnergyMJ.fmt(2)} ${s.unitMJ}",
+                            explanation = s.inlineF1Exp
                         )
                         FormulaBlockCard(
-                            title = "2. Теплоємність 1 кг солі",
-                            equation = "q = cₛ·(32.4−Tₘᵢₙ) + ΔH·k + cₗ·(Tₘₐₓ−32.4)",
+                            title = s.inlineF2Title,
+                            equation = s.inlineF2Eq,
                             substitution = "q = ${result.sensibleSolidKJPerKg.fmt(1)} + ${result.latentKJPerKg.fmt(1)} + ${result.sensibleLiquidKJPerKg.fmt(1)}",
-                            resultText = "${result.specificHeatSaltKJPerKg.fmt(1)} кДж/кг",
-                            explanation = "У циклі ${input.saltMinTempC.fmt(0)}–${input.saltMaxTempC.fmt(0)} °C",
+                            resultText = "${result.specificHeatSaltKJPerKg.fmt(1)} ${s.unitKJPerKg}",
+                            explanation = s.inlineF2Exp(input.saltMinTempC.fmt(0), input.saltMaxTempC.fmt(0)),
                             accentColor = MaterialTheme.colorScheme.secondary
                         )
                         FormulaBlockCard(
-                            title = "3. Маса солі",
-                            equation = "m = Q / (q / 1000) [кг]",
+                            title = s.inlineF3Title,
+                            equation = s.inlineF3Eq,
                             substitution = "m = ${result.totalEnergyMJ.fmt(2)} / ${(result.specificHeatSaltKJPerKg / 1000.0).fmt(3)}",
-                            resultText = "${result.requiredSaltKg.fmt(1)} кг",
-                            explanation = "При ρ рідкої = 1.33 кг/л і зазорі ${(input.headspaceFraction * 100).toInt()}%",
+                            resultText = "${result.requiredSaltKg.fmt(1)} ${s.unitKg}",
+                            explanation = s.inlineF3Exp((input.headspaceFraction * 100).toInt()),
                             accentColor = semantic.safe
                         )
                     }
@@ -348,14 +350,14 @@ fun CalculatorScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         SectionHeader(
-                            title = "Кімната та клімат",
-                            subtitle = "Оцінка тепловтрат будинку",
+                            title = s.roomClimateTitle,
+                            subtitle = s.roomClimateSubtitle,
                             icon = Icons.Filled.Home
                         )
 
                         LabeledSlider(
-                            label = "Площа кімнати",
-                            valueText = "${input.roomAreaM2.fmt(0)} м²",
+                            label = s.sliderArea,
+                            valueText = "${input.roomAreaM2.fmt(0)} ${s.unitM2}",
                             value = input.roomAreaM2.toFloat(),
                             range = 8f..80f,
                             steps = 35,
@@ -363,8 +365,8 @@ fun CalculatorScreen(
                             testTag = "area_slider"
                         )
                         LabeledSlider(
-                            label = "Висота стелі",
-                            valueText = "${input.ceilingHeightM.fmt(1)} м",
+                            label = s.sliderHeight,
+                            valueText = "${input.ceilingHeightM.fmt(1)} ${s.unitM}",
                             value = input.ceilingHeightM.toFloat(),
                             range = 2.0f..3.6f,
                             steps = 15,
@@ -373,7 +375,7 @@ fun CalculatorScreen(
                         )
 
                         Text(
-                            text = "Рівень утеплення",
+                            text = s.insulationTitle,
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -387,13 +389,13 @@ fun CalculatorScreen(
                                 FilterChip(
                                     selected = input.insulation == level,
                                     onClick = { viewModel.updateInsulation(level) },
-                                    label = { Text(level.label) },
+                                    label = { Text(s.insulationLabel(level)) },
                                     modifier = Modifier.testTag("insulation_${level.name.lowercase()}")
                                 )
                             }
                         }
                         Text(
-                            text = "${input.insulation.description} (q = ${input.insulation.specificLossPerM2C} Вт/(м²·°C))",
+                            text = "${s.insulationDescription(input.insulation)} (q = ${input.insulation.specificLossPerM2C} ${s.unitWPerM2C})",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -401,7 +403,7 @@ fun CalculatorScreen(
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                         LabeledSlider(
-                            label = "Температура надворі",
+                            label = s.sliderOutdoorTemp,
                             valueText = input.outdoorTempC.fmtTemp(),
                             value = input.outdoorTempC.toFloat(),
                             range = -25f..5f,
@@ -410,7 +412,7 @@ fun CalculatorScreen(
                             testTag = "outdoor_temp_slider"
                         )
                         LabeledSlider(
-                            label = "Бажана температура в домі",
+                            label = s.sliderIndoorTemp,
                             valueText = input.indoorTargetTempC.fmtTemp(),
                             value = input.indoorTargetTempC.toFloat(),
                             range = 16f..24f,
@@ -419,8 +421,8 @@ fun CalculatorScreen(
                             testTag = "indoor_temp_slider"
                         )
                         LabeledSlider(
-                            label = "Тривалість підтримки тепла",
-                            valueText = "${input.durationHours.fmt(0)} год",
+                            label = s.sliderDuration,
+                            valueText = "${input.durationHours.fmt(0)} ${s.unitH}",
                             value = input.durationHours.toFloat(),
                             range = 2f..12f,
                             steps = 9,
@@ -428,7 +430,7 @@ fun CalculatorScreen(
                             testTag = "duration_slider"
                         )
                         LabeledSlider(
-                            label = "Частка тепла від солі (решта — цегла печі)",
+                            label = s.sliderSaltShare,
                             valueText = "${(input.saltShareFraction * 100).roundToInt()}%",
                             value = (input.saltShareFraction * 100).toFloat(),
                             range = 20f..100f,
@@ -453,13 +455,13 @@ fun CalculatorScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         SectionHeader(
-                            title = "Робочий цикл і тара",
-                            subtitle = "Температурне вікно навколо 32.4 °C",
+                            title = s.cycleContainerTitle,
+                            subtitle = s.cycleContainerSubtitle,
                             icon = Icons.Outlined.Thermostat
                         )
 
                         LabeledSlider(
-                            label = "Нижня температура (після охолодження)",
+                            label = s.sliderSaltMinTemp,
                             valueText = "${input.saltMinTempC.fmt(0)} °C",
                             value = input.saltMinTempC.toFloat(),
                             range = 15f..36f,
@@ -471,7 +473,7 @@ fun CalculatorScreen(
                             testTag = "salt_min_temp_slider"
                         )
                         LabeledSlider(
-                            label = "Максимальний нагрів (безпечно до 55 °C)",
+                            label = s.sliderSaltMaxTemp,
                             valueText = "${input.saltMaxTempC.fmt(0)} °C",
                             value = input.saltMaxTempC.toFloat(),
                             range = 30f..65f,
@@ -483,7 +485,7 @@ fun CalculatorScreen(
                             testTag = "salt_max_temp_slider"
                         )
                         LabeledSlider(
-                            label = "Повітряний зазор у тарі (розширення)",
+                            label = s.sliderHeadspace,
                             valueText = "${(input.headspaceFraction * 100).roundToInt()}%",
                             value = (input.headspaceFraction * 100).toFloat(),
                             range = 15f..30f,
@@ -493,7 +495,7 @@ fun CalculatorScreen(
                         )
 
                         Text(
-                            text = "Склад суміші",
+                            text = s.mixtureTitle,
                             style = MaterialTheme.typography.titleSmall
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -501,19 +503,19 @@ fun CalculatorScreen(
                                 FilterChip(
                                     selected = input.mixtureType == mix,
                                     onClick = { viewModel.updateMixtureType(mix) },
-                                    label = { Text(mix.shortLabel) },
+                                    label = { Text(s.mixtureShortLabel(mix)) },
                                     modifier = Modifier.testTag("mix_${mix.name.lowercase()}")
                                 )
                             }
                         }
                         Text(
-                            text = input.mixtureType.description,
+                            text = s.mixtureDescription(input.mixtureType),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
 
                         Text(
-                            text = "Тип тари",
+                            text = s.containerTypeTitle,
                             style = MaterialTheme.typography.titleSmall
                         )
                         Row(
@@ -526,13 +528,13 @@ fun CalculatorScreen(
                                 FilterChip(
                                     selected = input.containerOption == option,
                                     onClick = { viewModel.updateContainerOption(option) },
-                                    label = { Text(option.label) },
+                                    label = { Text(s.containerLabel(option)) },
                                     modifier = Modifier.testTag("container_${option.name.lowercase()}")
                                 )
                             }
                         }
                         Text(
-                            text = "${input.containerOption.materialLabel} • корисний об'єм ~${result.usableVolumePerContainerLiters.fmt(2)} л/шт",
+                            text = s.usablePerContainer(s.containerMaterialLabel(input.containerOption), result.usableVolumePerContainerLiters.fmt(2)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -553,8 +555,8 @@ fun CalculatorScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         SectionHeader(
-                            title = "Рецепт приготування суміші",
-                            subtitle = "На повну масу ${result.requiredSaltKg.fmt(1)} кг",
+                            title = s.recipeTitle,
+                            subtitle = s.recipeSubtitle(result.requiredSaltKg.fmt(1)),
                             icon = Icons.Filled.Science
                         )
                         Row(
@@ -567,7 +569,7 @@ fun CalculatorScreen(
                                 FilterChip(
                                     selected = input.recipeSource == src,
                                     onClick = { viewModel.updateRecipeSource(src) },
-                                    label = { Text(src.label) },
+                                    label = { Text(s.recipeSourceLabel(src)) },
                                     modifier = Modifier.testTag("recipe_${src.name.lowercase()}")
                                 )
                             }
@@ -575,23 +577,26 @@ fun CalculatorScreen(
 
                         val rec = result.recipe
                         if (input.recipeSource == RecipeSource.DECAHYDRATE) {
-                            RecipeRow("Глауберова сіль (Na₂SO₄·10H₂O)", "${rec.baseSaltKg.fmt(2)} кг")
+                            RecipeRow(s.recipeBaseSalt, "${rec.baseSaltKg.fmt(2)} ${s.unitKg}")
                         } else {
-                            RecipeRow("Безводний Na₂SO₄ (44.1%)", "${rec.anhydrousSaltKg.fmt(2)} кг")
-                            RecipeRow("Чиста вода H₂O (55.9%)", "${rec.waterKg.fmt(2)} л")
+                            RecipeRow(s.recipeAnhydrousSalt, "${rec.anhydrousSaltKg.fmt(2)} ${s.unitKg}")
+                            RecipeRow(s.recipeWater, "${rec.waterKg.fmt(2)} ${s.unitL}")
                         }
                         if (input.mixtureType == SaltMixtureType.TECHNICAL_STABILIZED) {
-                            RecipeRow("Бура Na₂B₄O₇·10H₂O (3.5%)", "${(rec.boraxKg * 1000).fmt(0)} г (${rec.boraxKg.fmt(2)} кг)")
-                            RecipeRow("Загусник КМЦ / бентоніт (1.5%)", "${(rec.thickenerKg * 1000).fmt(0)} г (${rec.thickenerKg.fmt(2)} кг)")
+                            RecipeRow(s.recipeBorax, "${(rec.boraxKg * 1000).fmt(0)} ${s.unitG} (${rec.boraxKg.fmt(2)} ${s.unitKg})")
+                            RecipeRow(s.recipeThickener, "${(rec.thickenerKg * 1000).fmt(0)} ${s.unitG} (${rec.thickenerKg.fmt(2)} ${s.unitKg})")
                         }
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                         RecipeRow(
-                            label = "Разом готової суміші",
-                            value = "${rec.totalMixtureKg.fmt(2)} кг",
+                            label = s.recipeTotal,
+                            value = "${rec.totalMixtureKg.fmt(2)} ${s.unitKg}",
                             highlight = true
                         )
                         Text(
-                            text = "Середнє завантаження на 1 ємність (${input.containerOption.label}): ~${if (result.containerCount > 0) (rec.totalMixtureKg / result.containerCount).fmt(1) else "0.0"} кг.",
+                            text = s.recipePerCanister(
+                                s.containerLabel(input.containerOption),
+                                if (result.containerCount > 0) (rec.totalMixtureKg / result.containerCount).fmt(1) else "0.0"
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -617,13 +622,13 @@ fun CalculatorScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         SectionHeader(
-                            title = "Збережені розрахунки",
-                            subtitle = "Доступні без інтернету на цьому пристрої",
+                            title = s.savedPresetsTitle,
+                            subtitle = s.savedPresetsSubtitle,
                             icon = Icons.Outlined.History
                         )
                         if (uiState.savedPresets.isEmpty()) {
                             Text(
-                                text = "Поки немає збережених кімнат. Натисніть «Зберегти» у картці результату, щоб порівняти різні приміщення будинку.",
+                                text = s.savedPresetsEmpty,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -649,7 +654,7 @@ fun CalculatorScreen(
                                                 color = MaterialTheme.colorScheme.onSurface
                                             )
                                             Text(
-                                                text = "${preset.input.roomAreaM2.fmt(0)} м² • ${preset.requiredSaltKg.fmt(0)} кг • ${preset.containerCount} шт • ${preset.totalEnergyKWh.fmt(1)} кВт·год",
+                                                text = "${preset.input.roomAreaM2.fmt(0)} ${s.unitM2} • ${preset.requiredSaltKg.fmt(0)} ${s.unitKg} • ${preset.containerCount} ${s.unitPcs} • ${preset.totalEnergyKWh.fmt(1)} ${s.unitKWh}",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
@@ -660,7 +665,7 @@ fun CalculatorScreen(
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Filled.DeleteOutline,
-                                                contentDescription = stringResource(R.string.cd_delete_preset),
+                                                contentDescription = s.cdDeletePreset,
                                                 tint = MaterialTheme.colorScheme.error
                                             )
                                         }

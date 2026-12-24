@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.domain.ThermalCalculator
+import com.example.localization.LocalAppStrings
 import com.example.model.HeatingResult
 import com.example.ui.theme.FormulaTextStyle
 import kotlin.math.max
@@ -42,6 +43,7 @@ fun OvernightTemperatureChart(
     targetTempC: Double,
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     val saltColor = MaterialTheme.colorScheme.secondary
     val noSaltColor = MaterialTheme.colorScheme.primary
     val gridColor = MaterialTheme.colorScheme.outlineVariant
@@ -63,12 +65,12 @@ fun OvernightTemperatureChart(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "Температура в кімнаті за ніч (схема)",
+                text = s.overnightChartTitle,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = "Глауберова сіль згладжує пік спеки під час топки та тримає комфорт до ранку",
+                text = s.overnightChartSubtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -181,7 +183,7 @@ fun OvernightTemperatureChart(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text("19:00", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("22:00 (кінець топки)", style = MaterialTheme.typography.labelSmall, color = noSaltColor)
+                Text(s.stoveEndLabel, style = MaterialTheme.typography.labelSmall, color = noSaltColor)
                 Text("03:00", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("07:00", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -191,8 +193,8 @@ fun OvernightTemperatureChart(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                LegendItem(color = saltColor, label = "Зі сіллю (плато тепла)")
-                LegendItem(color = noSaltColor, label = "Тільки дров'яна піч")
+                LegendItem(color = saltColor, label = s.legendWithSalt)
+                LegendItem(color = noSaltColor, label = s.legendStoveOnly)
             }
         }
     }
@@ -222,6 +224,7 @@ fun PhaseChangeEnthalpyChart(
     effectiveLatentFactor: Double,
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     val saltColor = MaterialTheme.colorScheme.primary
     val waterColor = MaterialTheme.colorScheme.secondary
     val gridColor = MaterialTheme.colorScheme.outlineVariant
@@ -244,7 +247,7 @@ fun PhaseChangeEnthalpyChart(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Крива накопичення тепла Q(T)",
+                    text = s.enthalpyChartTitle,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -255,7 +258,7 @@ fun PhaseChangeEnthalpyChart(
                 )
             }
             Text(
-                text = "Різкий стрибок ентальпії при 32.4 °C — фазовий перехід плавлення",
+                text = s.enthalpyChartSubtitle,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -330,13 +333,13 @@ fun PhaseChangeEnthalpyChart(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text("10 °C", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("32.4 °C (плавлення)", style = MaterialTheme.typography.labelSmall, color = saltColor, fontWeight = FontWeight.Bold)
+                Text(s.meltingPointAxis, style = MaterialTheme.typography.labelSmall, color = saltColor, fontWeight = FontWeight.Bold)
                 Text("60 °C", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(modifier = Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                LegendItem(color = saltColor, label = "Глауберова сіль")
-                LegendItem(color = waterColor, label = "Вода")
+                LegendItem(color = saltColor, label = s.legendGlauberSalt)
+                LegendItem(color = waterColor, label = s.legendWater)
             }
         }
     }
@@ -347,6 +350,7 @@ fun WaterComparisonBars(
     result: HeatingResult,
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     val maxMass = max(result.requiredSaltKg, result.equivalentWaterKg).coerceAtLeast(1.0)
     val maxVol = max(result.liquidVolumeLiters, result.equivalentWaterLiters).coerceAtLeast(1.0)
     val saltColor = MaterialTheme.colorScheme.primary
@@ -369,41 +373,41 @@ fun WaterComparisonBars(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Порівняння з водою",
+                    text = s.waterComparisonTitle,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 StatusPill(
-                    text = "У ${result.waterVolumeRatio.fmt(1)}× компактніше",
+                    text = s.waterCompactPill(result.waterVolumeRatio.fmt(1)),
                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                     contentColor = MaterialTheme.colorScheme.secondary
                 )
             }
 
             ComparisonBarRow(
-                label = "Маса солі",
-                valueText = "${result.requiredSaltKg.fmt(0)} кг",
+                label = s.barSaltMass,
+                valueText = "${result.requiredSaltKg.fmt(0)} ${s.unitKg}",
                 fraction = (result.requiredSaltKg / maxMass).toFloat(),
                 barColor = saltColor,
                 trackColor = trackColor
             )
             ComparisonBarRow(
-                label = "Маса води (еквівалент)",
-                valueText = "${result.equivalentWaterKg.fmt(0)} кг",
+                label = s.barWaterMass,
+                valueText = "${result.equivalentWaterKg.fmt(0)} ${s.unitKg}",
                 fraction = (result.equivalentWaterKg / maxMass).toFloat(),
                 barColor = waterColor,
                 trackColor = trackColor
             )
             ComparisonBarRow(
-                label = "Об'єм солі (рідка)",
-                valueText = "${result.liquidVolumeLiters.fmt(0)} л",
+                label = s.barSaltVolume,
+                valueText = "${result.liquidVolumeLiters.fmt(0)} ${s.unitL}",
                 fraction = (result.liquidVolumeLiters / maxVol).toFloat(),
                 barColor = saltColor.copy(alpha = 0.8f),
                 trackColor = trackColor
             )
             ComparisonBarRow(
-                label = "Об'єм води (еквівалент)",
-                valueText = "${result.equivalentWaterLiters.fmt(0)} л",
+                label = s.barWaterVolume,
+                valueText = "${result.equivalentWaterLiters.fmt(0)} ${s.unitL}",
                 fraction = (result.equivalentWaterLiters / maxVol).toFloat(),
                 barColor = waterColor.copy(alpha = 0.8f),
                 trackColor = trackColor

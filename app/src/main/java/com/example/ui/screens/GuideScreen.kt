@@ -48,13 +48,13 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.GuideStep
-import com.example.data.ThermalContent
+import com.example.localization.LocalAppStrings
+import com.example.localization.LocalizedContent
 import com.example.ui.components.SectionHeader
 import com.example.ui.components.StatusPill
 import com.example.ui.components.fmt
@@ -69,8 +69,11 @@ fun GuideScreen(
     onOpenCalculator: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val s = LocalAppStrings.current
     var expandedStepNumber by rememberSaveable { mutableStateOf(1) }
     val semantic = LocalSemanticColors.current
+    val guideSteps = LocalizedContent.guideSteps(s.language)
+    val guideChecklist = LocalizedContent.guideChecklist(s.language)
 
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
@@ -83,12 +86,12 @@ fun GuideScreen(
             item {
                 Column {
                     Text(
-                        text = "Інструкція з монтажу",
+                        text = s.guideTitle,
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "Покроково від приготування суміші до щоденної топки печі",
+                        text = s.guideSubtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -106,7 +109,7 @@ fun GuideScreen(
                     Column {
                         Image(
                             painter = painterResource(id = R.drawable.img_stove_diagram),
-                            contentDescription = stringResource(R.string.cd_stove_diagram),
+                            contentDescription = s.cdStoveDiagram,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -122,18 +125,18 @@ fun GuideScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Схема конвективного обігріву",
+                                    text = s.guideDiagramTitle,
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 StatusPill(
-                                    text = "Зазор 20–35 см",
+                                    text = s.guideDiagramGapPill,
                                     containerColor = MaterialTheme.colorScheme.secondaryContainer,
                                     contentColor = MaterialTheme.colorScheme.secondary
                                 )
                             }
                             Text(
-                                text = "Холодне повітря знизу проходить між каністрами, забирає зайве тепло від печі (зона 40–55 °C), розплавляє сіль, а вночі віддає тепло назад у кімнату.",
+                                text = s.guideDiagramBody,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -156,12 +159,16 @@ fun GuideScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Ваш поточний план:",
+                                text = s.guidePlanLabel,
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
                             )
                             Text(
-                                text = "${uiState.result.requiredSaltKg.fmt(1)} кг суміші • ${uiState.result.containerCount} шт × ${uiState.input.containerOption.label}",
+                                text = s.guidePlanText(
+                                    uiState.result.requiredSaltKg.fmt(1),
+                                    uiState.result.containerCount,
+                                    s.containerLabel(uiState.input.containerOption)
+                                ),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
@@ -172,7 +179,7 @@ fun GuideScreen(
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                             modifier = Modifier.testTag("guide_open_calc_button")
                         ) {
-                            Text("Рецепт", style = MaterialTheme.typography.labelLarge)
+                            Text(s.guideRecipeButton, style = MaterialTheme.typography.labelLarge)
                             Spacer(modifier = Modifier.width(4.dp))
                             Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
                         }
@@ -181,7 +188,7 @@ fun GuideScreen(
             }
 
             // Step-by-step Accordion Cards
-            items(ThermalContent.guideSteps, key = { it.number }) { step ->
+            items(guideSteps, key = { it.number }) { step ->
                 GuideStepCard(
                     step = step,
                     isExpanded = expandedStepNumber == step.number,
@@ -204,8 +211,8 @@ fun GuideScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         SectionHeader(
-                            title = "Чекліст підготовки",
-                            subtitle = "Прогрес зберігається на телефоні автоматично",
+                            title = s.guideChecklistTitle,
+                            subtitle = s.guideChecklistSubtitle,
                             icon = Icons.Outlined.Checklist
                         )
                         Row(
@@ -223,13 +230,13 @@ fun GuideScreen(
                                     .height(8.dp)
                             )
                             Text(
-                                text = "${uiState.guideCheckedIds.size}/${ThermalContent.guideChecklist.size}",
+                                text = "${uiState.guideCheckedIds.size}/${guideChecklist.size}",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = semantic.safe
                             )
                         }
 
-                        ThermalContent.guideChecklist.forEach { item ->
+                        guideChecklist.forEach { item ->
                             val checked = item.id in uiState.guideCheckedIds
                             Row(
                                 modifier = Modifier
@@ -243,7 +250,7 @@ fun GuideScreen(
                             ) {
                                 Icon(
                                     imageVector = if (checked) Icons.Filled.CheckCircle else Icons.Filled.RadioButtonUnchecked,
-                                    contentDescription = if (checked) "Виконано" else "Не виконано",
+                                    contentDescription = if (checked) s.checkedLabel else s.uncheckedLabel,
                                     tint = if (checked) semantic.safe else MaterialTheme.colorScheme.outline,
                                     modifier = Modifier.size(22.dp)
                                 )
@@ -322,7 +329,7 @@ private fun GuideStepCard(
                 }
                 Icon(
                     imageVector = if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    contentDescription = stringResource(R.string.cd_expand_section),
+                    contentDescription = LocalAppStrings.current.cdExpandSection,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
